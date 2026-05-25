@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F1115">
+<title>Цифровизация заявок инструментального участка — отчёт о ходе проекта</title>
+
+<!-- ===== шрифт Golos Text (полная кириллица) ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#FFFFFF;
+    --ink:#10131A;
+    --ink-soft:#3C404A;
+    --muted:#6A6E78;
+    --hair:#E4E5E9;
+    --hair-2:#CDCFD5;
+    --mist:#F5F5F7;
+    --accent:#2540DD;
+    --accent-band:rgba(37,64,221,.16);
+
+    --d-bg:#0F1115;
+    --d-text:#FFFFFF;
+    --d-soft:#C6C8CF;
+    --d-muted:#8E9098;
+    --d-hair:rgba(255,255,255,.14);
+    --d-accent:#7E8FFF;
+
+    --ease:cubic-bezier(.33,1,.68,1);
+    --ease-expo:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--paper);
+    font-family:"Golos Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    transition:background-color .3s var(--ease);
+  }
+  body.dark-bg{background:var(--d-bg);}
+
+  /* ===== сцена и масштабирование ===== */
+  .stage{
+    width:1280px;height:720px;position:relative;transform-origin:center center;
+    animation:stageIn .6s var(--ease) both;
+  }
+  @keyframes stageIn{from{opacity:0}to{opacity:1}}
+
+  .slide{
+    position:absolute;inset:0;
+    background:var(--paper);color:var(--ink);
+    padding:62px 84px;
+    display:none;flex-direction:column;
+    overflow:hidden;
+  }
+  .slide.active{display:flex;animation:slideFade .3s ease;}
+  @keyframes slideFade{from{opacity:0}to{opacity:1}}
+  .slide.dark{background:var(--d-bg);color:var(--d-text);}
+
+  /* ===== появление элементов ===== */
+  .reveal{
+    opacity:0;transform:translateY(20px);
+    transition:opacity .6s var(--ease-expo),transform .6s var(--ease-expo);
+  }
+  .reveal.in{opacity:1;transform:none;}
+
+  /* ===== «бровка» — индекс · раздел · линия ===== */
+  .eyebrow{display:flex;align-items:center;gap:15px;margin-bottom:26px;}
+  .eyebrow .ix{font-size:15px;font-weight:800;color:var(--accent);}
+  .eyebrow .lb{font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  .eyebrow .ln{flex:1;height:1px;background:var(--hair);}
+  .dark .eyebrow .ix{color:var(--d-accent);}
+  .dark .eyebrow .lb{color:var(--d-muted);}
+  .dark .eyebrow .ln{background:var(--d-hair);}
+
+  /* ===== заголовок слайда ===== */
+  .h2{font-size:42px;line-height:1.16;font-weight:700;letter-spacing:-.022em;
+    max-width:1010px;margin-bottom:30px;}
+  .h2 .ac{
+    background:linear-gradient(var(--accent),var(--accent)) no-repeat;
+    background-position:0 100%;background-size:0% 3px;
+    transition:background-size .55s var(--ease-expo) .3s;
+  }
+  .reveal.in .ac{background-size:100% 3px;}
+
+  .body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;}
+
+  /* ===== СЛАЙД 1 — титул ===== */
+  .stitle-slide{justify-content:center;padding:84px;}
+  .t-top{display:flex;align-items:center;gap:15px;margin-bottom:30px;}
+  .t-acc{width:40px;height:3px;background:var(--accent);}
+  .t-eyebrow{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+  .t-title{font-size:64px;line-height:1.1;font-weight:800;letter-spacing:-.028em;margin-bottom:28px;}
+  .t-accent-line{color:var(--accent);}
+  .t-sub{font-size:21px;line-height:1.5;color:var(--ink-soft);max-width:760px;font-weight:400;margin-bottom:52px;}
+  .t-meta{display:flex;border-top:1px solid var(--hair);padding-top:22px;}
+  .t-mi{position:relative;padding-right:44px;margin-right:44px;}
+  .t-mi:not(:last-child)::after{content:"";position:absolute;right:0;top:1px;bottom:1px;width:1px;background:var(--hair);}
+  .t-mk{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .t-mv{font-size:15px;font-weight:600;color:var(--ink);}
+
+  /* ===== СЛАЙД 2 — цели ===== */
+  .goals{display:flex;flex-direction:column;}
+  .goal{display:flex;gap:34px;padding:28px 0;border-top:1px solid var(--hair);}
+  .goal:last-child{border-bottom:1px solid var(--hair);}
+  .gnum{font-size:42px;font-weight:800;color:var(--hair-2);letter-spacing:-.02em;line-height:1;
+    width:62px;flex-shrink:0;}
+  .gtag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:13px;padding-bottom:6px;border-bottom:2px solid var(--hair-2);}
+  .gtag.accent{color:var(--accent);border-color:var(--accent);}
+  .gmetric{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;}
+  .gmnum{font-size:38px;font-weight:800;color:var(--ink);letter-spacing:-.025em;line-height:1;
+    font-variant-numeric:tabular-nums;}
+  .gmetric.accent .gmnum{color:var(--accent);}
+  .gmlabel{font-size:14px;font-weight:500;color:var(--ink-soft);line-height:1.35;max-width:430px;}
+  .gtext{font-size:17px;line-height:1.55;color:var(--ink-soft);}
+  .gtext b{font-weight:700;color:var(--ink);}
+
+  /* ===== СЛАЙД 3 — точка старта ===== */
+  .painlist{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;}
+  .pain{display:flex;gap:16px;padding:16px 0;border-top:1px solid var(--hair);}
+  .pain .pn{font-size:13px;font-weight:800;color:var(--accent);flex-shrink:0;padding-top:3px;}
+  .pain p{font-size:15.5px;line-height:1.42;}
+  .concl{margin-top:26px;display:flex;gap:18px;background:var(--mist);padding:19px 24px;}
+  .concl .cbar{width:3px;background:var(--accent);flex-shrink:0;}
+  .concl p{font-size:16.5px;font-weight:600;line-height:1.45;}
+
+  /* ===== СЛАЙД 4 — дорожная карта ===== */
+  .phase{font-size:14px;font-weight:700;margin-bottom:30px;display:flex;align-items:center;gap:11px;}
+  .phase .sq{width:13px;height:13px;background:var(--accent);flex-shrink:0;}
+  .tl{position:relative;display:flex;justify-content:space-between;padding:0 4px;}
+  .tl::before{content:"";position:absolute;left:8%;right:8%;top:45px;height:2px;background:var(--hair);
+    transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease-expo) .15s;}
+  .tl.in::before{transform:scaleX(1);}
+  .tlnode{width:18%;display:flex;flex-direction:column;align-items:center;text-align:center;
+    opacity:0;transform:translateY(14px);
+    transition:opacity .5s var(--ease-expo),transform .5s var(--ease-expo);}
+  .tl.in .tlnode{opacity:1;transform:none;}
+  .tl.in .tlnode:nth-child(1){transition-delay:.20s;}
+  .tl.in .tlnode:nth-child(2){transition-delay:.33s;}
+  .tl.in .tlnode:nth-child(3){transition-delay:.46s;}
+  .tl.in .tlnode:nth-child(4){transition-delay:.59s;}
+  .tl.in .tlnode:nth-child(5){transition-delay:.72s;}
+  .tlflag{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--accent);
+    height:15px;margin-bottom:7px;}
+  .tldate{font-size:12px;font-weight:700;color:var(--muted);height:32px;margin-bottom:13px;}
+  .tldot{width:13px;height:13px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);}
+  .tlnode.now .tldot{background:var(--accent);border-color:var(--accent);width:18px;height:18px;}
+  .tllabel{font-size:13.5px;font-weight:600;line-height:1.35;margin-top:15px;}
+  .next{margin-top:36px;display:flex;align-items:center;gap:20px;border:1.5px solid var(--ink);padding:17px 22px;}
+  .next .ntag{font-size:12px;font-weight:800;letter-spacing:.09em;background:var(--ink);color:#fff;
+    padding:7px 12px;flex-shrink:0;}
+  .next p{font-size:15.5px;font-weight:600;}
+
+  /* ===== СЛАЙД 5 — направления ===== */
+  .dirs{display:flex;flex-direction:column;}
+  .dir{display:flex;align-items:baseline;gap:24px;padding:18px 0;border-top:1px solid var(--hair);}
+  .dir:last-child{border-bottom:1px solid var(--hair);}
+  .dl{font-size:18px;font-weight:800;color:var(--accent);width:22px;flex-shrink:0;}
+  .dn{font-size:18px;font-weight:700;width:188px;flex-shrink:0;}
+  .dt{font-size:14.5px;line-height:1.45;color:var(--ink-soft);}
+
+  /* ===== СЛАЙД 6 — пилотный проект ===== */
+  .plt{display:grid;grid-template-columns:1fr 1fr;column-gap:52px;}
+  .plt-h{padding-bottom:12px;border-bottom:2.5px solid var(--hair-2);}
+  .plt-h .pt{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);}
+  .plt-h .pd{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:5px;}
+  .plt-col.scale .plt-h{border-color:var(--accent);}
+  .plt-col.scale .plt-h .pt{color:var(--accent);}
+  .plt-item{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid var(--hair);
+    font-size:14.5px;line-height:1.42;align-items:flex-start;}
+  .plt-item .pm{width:6px;height:6px;background:var(--hair-2);margin-top:6px;flex-shrink:0;}
+  .plt-col.scale .plt-item .pm{background:var(--accent);}
+  .plt-item b{font-weight:700;}
+
+  /* ===== СЛАЙД 7 — цепочка стадий (поток) ===== */
+  .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:0 16px;margin-bottom:4px;}
+  .fbar{height:3px;background:var(--accent);margin-bottom:14px;}
+  .fph{margin-bottom:8px;min-height:56px;}
+  .fpn{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.04em;}
+  .fpt{display:block;font-size:14px;font-weight:700;line-height:1.22;margin-top:4px;}
+  .fstage{font-size:12.5px;line-height:1.3;padding:8px 0;border-top:1px solid var(--hair);
+    display:flex;gap:8px;align-items:flex-start;color:var(--ink-soft);}
+  .fstage:last-child{border-bottom:1px solid var(--hair);}
+  .fmk{width:5px;height:5px;background:var(--hair-2);margin-top:5px;flex-shrink:0;}
+  .fstage.ex{color:var(--muted);}
+  .fstage.ok{color:var(--accent);font-weight:700;}
+  .fstage.ok .fmk{background:var(--accent);}
+
+  /* ===== списки с галочками ===== */
+  .checks{display:grid;}
+  .checks.two{grid-template-columns:1fr 1fr;gap:0 50px;}
+  .chk{display:flex;gap:14px;padding:15px 0;border-top:1px solid var(--hair);align-items:flex-start;}
+  .chk .ck{color:var(--accent);font-weight:800;font-size:15px;flex-shrink:0;padding-top:2px;}
+  .chk p{font-size:15.5px;line-height:1.48;}
+  .chk b{font-weight:700;}
+  .dark .chk{border-color:var(--d-hair);}
+  .dark .chk .ck{color:var(--d-accent);}
+
+  /* ===== СЛАЙД 8 — сноска ===== */
+  .foot{margin-top:24px;font-size:14.5px;color:var(--muted);line-height:1.5;
+    padding-left:18px;border-left:2px solid var(--hair-2);}
+
+  /* ===== СЛАЙД 10 — было/стало ===== */
+  .cmp{display:grid;grid-template-columns:1fr 1fr;column-gap:50px;}
+  .cmp > div{
+    opacity:0;transform:translateY(12px);
+    transition:opacity .5s var(--ease-expo),transform .5s var(--ease-expo);
+  }
+  .cmp.shown > div{opacity:1;transform:none;}
+  .cmp-head{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    padding-bottom:10px;border-bottom:2.5px solid var(--ink);}
+  .cmp-head.was{color:var(--muted);border-color:var(--hair-2);}
+  .cmp-head.now{color:var(--accent);border-color:var(--accent);}
+  .cmp-cell{font-size:14.3px;line-height:1.3;padding:12px 0;border-bottom:1px solid var(--hair);
+    display:flex;align-items:center;}
+  .cmp-cell.was{color:var(--muted);}
+  .cmp-cell.now{font-weight:600;}
+  .cmp-cell.now::before{content:"";width:6px;height:6px;background:var(--accent);
+    margin-right:12px;flex-shrink:0;}
+
+  /* ===== СЛАЙД 11 — статистика ===== */
+  .statrow{display:grid;grid-template-columns:1fr 1fr 1fr;
+    border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);}
+  .stat{padding:30px 30px;}
+  .stat:first-child{padding-left:0;}
+  .stat + .stat{border-left:1px solid var(--hair);}
+  .stat .est{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:16px;}
+  .stat .num{font-size:70px;font-weight:800;letter-spacing:-.035em;line-height:.95;
+    font-variant-numeric:tabular-nums;}
+  .stat .cap{font-size:14px;line-height:1.45;color:var(--muted);margin-top:15px;max-width:300px;}
+  .note{margin-top:28px;display:flex;gap:15px;align-items:flex-start;}
+  .note .nsq{width:9px;height:9px;background:var(--accent);flex-shrink:0;margin-top:6px;}
+  .note p{font-size:15.5px;line-height:1.55;max-width:1010px;}
+  .note .nt{font-weight:700;}
+  .note .nm{color:var(--muted);}
+
+  /* ===== СЛАЙД 12 — этап 2 ===== */
+  .lead{font-size:23px;line-height:1.5;font-weight:500;max-width:950px;margin-bottom:30px;}
+  .lead .lac{color:var(--accent);font-weight:700;}
+  .ncards{display:grid;grid-template-columns:1fr 1fr;gap:0 50px;}
+  .ncard{display:flex;gap:15px;padding:19px 0;border-top:1px solid var(--hair);align-items:flex-start;}
+  .ncard .nmk{width:8px;height:8px;background:var(--accent);flex-shrink:0;margin-top:7px;}
+  .ncard p{font-size:15.5px;line-height:1.5;}
+  .ncard b{font-weight:700;}
+
+  /* ===== СЛАЙД 13 — шаги ===== */
+  .steps{display:flex;flex-direction:column;}
+  .step{display:flex;gap:30px;padding:23px 0;border-top:1px solid var(--hair);}
+  .step:last-child{border-bottom:1px solid var(--hair);}
+  .stn{font-size:34px;font-weight:800;color:var(--accent);line-height:1;width:46px;flex-shrink:0;}
+  .step h4{font-size:19px;font-weight:700;margin-bottom:7px;}
+  .step p{font-size:14.7px;line-height:1.5;color:var(--ink-soft);}
+
+  /* ===== СЛАЙД 14 — итог ===== */
+  .sum .chk p{font-size:16.5px;color:var(--ink-soft);}
+
+  /* ===== HUD / навигация ===== */
+  .hud{position:fixed;bottom:16px;right:18px;display:flex;align-items:center;gap:3px;z-index:50;
+    background:var(--ink);border-radius:11px;padding:4px;}
+  .nav{width:32px;height:32px;border:none;background:transparent;color:#fff;font-size:17px;
+    border-radius:8px;cursor:pointer;transition:background .15s;
+    display:flex;align-items:center;justify-content:center;}
+  .nav:hover{background:var(--accent);}
+  .counter{color:#fff;font-size:12.5px;font-weight:700;padding:0 9px;min-width:54px;text-align:center;
+    font-variant-numeric:tabular-nums;}
+  .pbar{position:fixed;left:0;bottom:0;width:100%;height:3px;background:rgba(0,0,0,.1);z-index:50;}
+  .pbar-fill{height:100%;background:var(--accent);width:7%;transition:width .4s var(--ease);}
+  .hint{position:fixed;bottom:16px;left:18px;color:#97979D;font-size:11.5px;z-index:50;}
+
+  /* ===== уменьшенное движение ===== */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important;}
+  }
+
+  /* ===== печать в PDF ===== */
+  @media print{
+    body{background:#fff;display:block;overflow:visible;}
+    .stage{transform:none!important;width:1280px;height:auto;box-shadow:none;animation:none;}
+    .slide{display:flex!important;position:relative;inset:auto;page-break-after:always;
+      width:1280px;height:720px;}
+    .hud,.pbar,.hint{display:none!important;}
+    .reveal,.chain,.tlnode,.cmp > div{opacity:1!important;transform:none!important;}
+    .tl::before{transform:scaleX(1)!important;}
+    .h2 .ac,.reveal.in .ac{background-size:100% 3px!important;}
+    @page{size:1280px 720px;margin:0;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ============ СЛАЙД 1 — ТИТУЛ ============ -->
+  <section class="slide stitle-slide active">
+    <div class="t-top reveal">
+      <span class="t-acc"></span>
+      <span class="t-eyebrow">Отчёт о ходе проекта · Проектный комитет</span>
+    </div>
+    <h1 class="t-title reveal">Цифровизация заявок<br><span class="t-accent-line">инструментального участка</span></h1>
+    <p class="t-sub reveal">От бумажного хаоса — к управляемому цифровому процессу с полной прослеживаемостью каждой заявки</p>
+    <div class="t-meta reveal">
+      <div class="t-mi"><span class="t-mk">Период</span><span class="t-mv">Сентябрь 2025 — Май 2026</span></div>
+      <div class="t-mi"><span class="t-mk">Статус</span><span class="t-mv">Этап 1 завершается · Этап 2 — старт в июне</span></div>
+      <div class="t-mi"><span class="t-mk">Дата отчёта</span><span class="t-mv">Май 2026</span></div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 2 — ЦЕЛЬ ПРОЕКТА ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">01</span><span class="lb">Зачем проект</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Цель проекта</h2>
+    <div class="body">
+      <div class="goals">
+        <div class="goal reveal">
+          <div class="gnum">01</div>
+          <div>
+            <div class="gtag accent">Этап 1 · завершается</div>
+            <div class="gmetric accent"><span class="gmnum">−43%</span><span class="gmlabel">времени работы участка ИУ на заявку</span></div>
+            <p class="gtext">Разработать цифровую систему, которая обеспечивает <b>полную прослеживаемость жизненного цикла заявки</b> — от поступления до завершения работ, включая контроль стадий, сроков исполнения, источников подачи и анализ обоснованности потребности.</p>
+          </div>
+        </div>
+        <div class="goal reveal">
+          <div class="gnum">02</div>
+          <div>
+            <div class="gtag">Этап 2 · впереди</div>
+            <div class="gmetric"><span class="gmnum">−28%</span><span class="gmlabel">избыточной номенклатуры на складах</span></div>
+            <p class="gtext">Создать и внедрить <b>интеллектуальную систему расчёта потребности в оснастке</b> на основе фактической стойкости, данных производства и показателей плана/факта продаж — прогнозировать момент исчерпания ресурса и автоматически формировать заявки, предотвращая простои.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 3 — КАК БЫЛО ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">02</span><span class="lb">Точка старта</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">С чего начинали: <span class="ac">хаос вместо процесса</span></h2>
+    <div class="body">
+      <div class="painlist">
+        <div class="pain reveal"><span class="pn">01</span><p>Заявки оформлялись на бумаге и «от руки», без участия технологов</p></div>
+        <div class="pain reveal"><span class="pn">02</span><p>На ИУ приходили без чертежей — «просто сделайте что-нибудь»</p></div>
+        <div class="pain reveal"><span class="pn">03</span><p>Единого НСИ не было — КД устаревала или отсутствовала</p></div>
+        <div class="pain reveal"><span class="pn">04</span><p>Остатки на складах непрозрачны — никто не знал, что есть в наличии</p></div>
+        <div class="pain reveal"><span class="pn">05</span><p>Оснастка годами копилась на складах в избытке и затем списывалась</p></div>
+        <div class="pain reveal"><span class="pn">06</span><p>Движение заявок не фиксировалось, заявки терялись; аварийные тонули в потоке</p></div>
+      </div>
+      <div class="concl reveal">
+        <span class="cbar"></span>
+        <p>Решения принимались «на бегу» — без чертежей, без данных и без контроля исполнения.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 4 — ДОРОЖНАЯ КАРТА ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">03</span><span class="lb">Дорожная карта</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Где мы сейчас</h2>
+    <div class="body">
+      <div class="phase reveal"><span class="sq"></span>Этап 1 — Цифровая система прослеживаемости заявок</div>
+      <div class="tl reveal">
+        <div class="tlnode">
+          <div class="tlflag"></div>
+          <div class="tldate">Сен — Окт 2025</div>
+          <div class="tldot"></div>
+          <div class="tllabel">Аналитика<br>и согласование ТЗ</div>
+        </div>
+        <div class="tlnode">
+          <div class="tlflag"></div>
+          <div class="tldate">Окт — Ноя 2025</div>
+          <div class="tldot"></div>
+          <div class="tllabel">Настройка<br>Bitrix24 и ERP</div>
+        </div>
+        <div class="tlnode">
+          <div class="tlflag"></div>
+          <div class="tldate">Ноя — Дек 2025</div>
+          <div class="tldot"></div>
+          <div class="tllabel">Пилот на участке<br>«Прессовый»</div>
+        </div>
+        <div class="tlnode">
+          <div class="tlflag"></div>
+          <div class="tldate">Апр — Май 2026</div>
+          <div class="tldot"></div>
+          <div class="tllabel">Масштабирование<br>процесса</div>
+        </div>
+        <div class="tlnode now">
+          <div class="tlflag">МЫ ЗДЕСЬ</div>
+          <div class="tldate">Май 2026</div>
+          <div class="tldot"></div>
+          <div class="tllabel">Финал этапа:<br>обучение и доработки</div>
+        </div>
+      </div>
+      <div class="next reveal">
+        <span class="ntag">ЭТАП 2</span>
+        <p>Интеллектуальная система расчёта потребности в оснастке — старт в июне 2026</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 5 — ЧТО СДЕЛАНО: ОБЗОР ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">04</span><span class="lb">Что сделано</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Итоги 1-го этапа: <span class="ac">4 направления работы</span></h2>
+    <div class="body">
+      <div class="dirs">
+        <div class="dir reveal"><span class="dl">А</span><span class="dn">Аналитика</span><p class="dt">ТЗ и требования к системе согласованы со всеми участниками: склад, мастера производства, ОТК, инструментальный склад, ИТ-отдел и ИУ</p></div>
+        <div class="dir reveal"><span class="dl">Б</span><span class="dn">Bitrix24</span><p class="dt">Статусная модель всех этапов изготовления деталей и управление заявками в едином окне</p></div>
+        <div class="dir reveal"><span class="dl">В</span><span class="dn">ERP</span><p class="dt">Расчёт количества оснастки к заказу и автоматический обмен данными с Bitrix24</p></div>
+        <div class="dir reveal"><span class="dl">Г</span><span class="dn">НСИ</span><p class="dt">Запущена системная актуализация КД и номенклатуры, создаётся база знаний по ИУ; спецификации оснастки участка «Прессовый» корректно отражены в ERP</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 6 — ПИЛОТНЫЙ ПРОЕКТ ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">05</span><span class="lb">Что сделано · Пилот</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">От пилота «Прессовый» — <span class="ac">к охвату всего ИУ</span></h2>
+    <div class="body">
+      <div class="plt">
+        <div class="plt-col reveal">
+          <div class="plt-h"><span class="pt">Пилот</span><span class="pd">Участок «Прессовый» · Ноя — Дек 2025</span></div>
+          <div class="plt-item"><span class="pm"></span><p>Заявки заводятся и берутся <b>только из системы</b> — без бумаги</p></div>
+          <div class="plt-item"><span class="pm"></span><p>Обкатана <b>статусная модель</b> всех этапов изготовления деталей</p></div>
+          <div class="plt-item"><span class="pm"></span><p>Актуальная КД доходит до ИУ, согласование с технологами</p></div>
+          <div class="plt-item"><span class="pm"></span><p>Обмен с ERP: спецификации оснастки и расчёт количества к заказу</p></div>
+          <div class="plt-item"><span class="pm"></span><p>По итогам пилота — поток <b>новых требований и изменений</b>: система дорабатывается до сих пор</p></div>
+        </div>
+        <div class="plt-col scale reveal">
+          <div class="plt-h"><span class="pt">После пилота</span><span class="pd">Весь ИУ · в ходе 1-го этапа</span></div>
+          <div class="plt-item"><span class="pm"></span><p><b>НСИ</b> — на все участки, не только «Прессовый»</p></div>
+          <div class="plt-item"><span class="pm"></span><p>Взяли в работу <b>аварийные заявки</b> — аварийка под контролем</p></div>
+          <div class="plt-item"><span class="pm"></span><p><b>Доработка и ремонт оснастки</b> заведены в цифровой процесс</p></div>
+        </div>
+      </div>
+      <div class="concl reveal">
+        <span class="cbar"></span>
+        <p>Пилот подтвердил работоспособность цифрового процесса — охват расширяем с одного участка на всё производство.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 7 — ПРОСЛЕЖИВАЕМОСТЬ ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">06</span><span class="lb">Что сделано · Прослеживаемость</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Движение заявки — <span class="ac">19 контролируемых стадий</span></h2>
+    <div class="body">
+      <div class="flow">
+        <div class="fphase reveal">
+          <div class="fbar"></div>
+          <div class="fph"><span class="fpn">01</span><span class="fpt">Приём и план</span></div>
+          <div class="fstage"><span class="fmk"></span>Заявки в работу</div>
+          <div class="fstage"><span class="fmk"></span>Недельный план ИУ</div>
+          <div class="fstage"><span class="fmk"></span>Проверка КД</div>
+          <div class="fstage ex"><span class="fmk"></span>Возврат заявки</div>
+        </div>
+        <div class="fphase reveal">
+          <div class="fbar"></div>
+          <div class="fph"><span class="fpn">02</span><span class="fpt">Изготовление</span></div>
+          <div class="fstage"><span class="fmk"></span>В работе</div>
+          <div class="fstage"><span class="fmk"></span>Термичка</div>
+        </div>
+        <div class="fphase reveal">
+          <div class="fbar"></div>
+          <div class="fph"><span class="fpn">03</span><span class="fpt">Контроль ОТК</span></div>
+          <div class="fstage"><span class="fmk"></span>ОТК</div>
+          <div class="fstage"><span class="fmk"></span>ОТК доработка</div>
+          <div class="fstage"><span class="fmk"></span>Доработка</div>
+        </div>
+        <div class="fphase reveal">
+          <div class="fbar"></div>
+          <div class="fph"><span class="fpn">04</span><span class="fpt">Отправка</span></div>
+          <div class="fstage"><span class="fmk"></span>На отправку</div>
+          <div class="fstage"><span class="fmk"></span>Отправлено</div>
+          <div class="fstage"><span class="fmk"></span>Получено складом</div>
+        </div>
+        <div class="fphase reveal">
+          <div class="fbar"></div>
+          <div class="fph"><span class="fpn">05</span><span class="fpt">Покрытие и приёмка</span></div>
+          <div class="fstage"><span class="fmk"></span>Передано в лабораторию</div>
+          <div class="fstage"><span class="fmk"></span>ОТК после покрытия</div>
+          <div class="fstage"><span class="fmk"></span>Приёмка</div>
+        </div>
+        <div class="fphase reveal">
+          <div class="fbar"></div>
+          <div class="fph"><span class="fpn">06</span><span class="fpt">Завершение</span></div>
+          <div class="fstage ok"><span class="fmk"></span>Выполнено</div>
+          <div class="fstage ex"><span class="fmk"></span>Изолятор брака</div>
+          <div class="fstage ex"><span class="fmk"></span>Несоответствие</div>
+          <div class="fstage ex"><span class="fmk"></span>Удалено</div>
+        </div>
+      </div>
+      <div class="concl reveal">
+        <span class="cbar"></span>
+        <p>Каждое движение заявки и время на стадии фиксируются автоматически; аварийные заявки выделяются и идут в приоритете.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 8 — ДАННЫЕ, КД, КОММУНИКАЦИЯ ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">07</span><span class="lb">Что сделано · Данные</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Актуальная документация и <span class="ac">единое поле работы</span></h2>
+    <div class="body">
+      <div class="checks">
+        <div class="chk reveal"><span class="ck">✓</span><p>Заявки технологам от СГИ заведены в систему — до ИУ доходит <b>только актуальная конструкторская документация (КД)</b></p></div>
+        <div class="chk reveal"><span class="ck">✓</span><p>КД <b>актуализируется ежедневно</b> — становится правильной и полной</p></div>
+        <div class="chk reveal"><span class="ck">✓</span><p>Согласование «ИУ ↔ технологи» <b>встроено в процесс</b> как обязательный шаг</p></div>
+        <div class="chk reveal"><span class="ck">✓</span><p>Появилась рабочая коммуникация между производством, технологами и отделами — <b>система объединила людей</b> вокруг одного процесса</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 9 — ОСТАТКИ И КОНТРОЛЬ ЗАКАЗА ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">08</span><span class="lb">Что сделано · Склад и заказ</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Заказываем нужное — и ровно столько, сколько нужно</h2>
+    <div class="body">
+      <div class="checks two">
+        <div class="chk reveal"><span class="ck">✓</span><p><b>Актуальные остатки</b> по номенклатуре ИУ — онлайн в дашбордах</p></div>
+        <div class="chk reveal"><span class="ck">✓</span><p><b>Min / max</b> не даёт заказывать избыточные количества и подсвечивает дефицит</p></div>
+        <div class="chk reveal"><span class="ck">✓</span><p>Заказ формируется <b>из плана производства</b> — только нужная номенклатура, без лишнего</p></div>
+        <div class="chk reveal"><span class="ck">✓</span><p>Указывается <b>твёрдость номенклатуры</b> — защита от споров с производством по качеству оснастки</p></div>
+      </div>
+      <div class="foot reveal">Раньше оснастка заказывалась «про запас» и годами лежала на складах. Теперь объём заказа обоснован данными.</div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 10 — ERP И СПЕЦИФИКАЦИИ ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">09</span><span class="lb">Что сделано · ERP</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">ERP: расчёт потребности и синхронизация данных</h2>
+    <div class="body">
+      <div class="checks">
+        <div class="chk reveal"><span class="ck">✓</span><p>Реализован <b>расчёт количества оснастки к заказу</b>: система учитывает текущие остатки, уже заказанные позиции и установленные значения min / max</p></div>
+        <div class="chk reveal"><span class="ck">✓</span><p>Настроен <b>двусторонний обмен ERP ↔ Bitrix24</b>: остатки и количество в работе / выполнено синхронизируются автоматически</p></div>
+        <div class="chk reveal"><span class="ck">✓</span><p><b>Спецификации оснастки участка «Прессовый»</b> корректно отражены в ERP — база для дальнейшего масштабирования</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 11 — БЫЛО → СТАЛО ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">10</span><span class="lb">Эффект</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Эффект: <span class="ac">было → стало</span></h2>
+    <div class="body">
+      <div class="cmp">
+        <div class="cmp-head was">Было</div><div class="cmp-head now">Стало</div>
+        <div class="cmp-cell was">Заявки на бумаге и «от руки»</div><div class="cmp-cell now">Все заявки только в системе</div>
+        <div class="cmp-cell was">На ИУ приходили без чертежей</div><div class="cmp-cell now">До ИУ доходит только актуальная КД</div>
+        <div class="cmp-cell was">Единого НСИ не было</div><div class="cmp-cell now">НСИ ведётся, КД актуализируется ежедневно</div>
+        <div class="cmp-cell was">Остатки складов непрозрачны</div><div class="cmp-cell now">Остатки онлайн в дашбордах</div>
+        <div class="cmp-cell was">Заказывали «про запас», склады переполнены</div><div class="cmp-cell now">Min / max ограничивает избыточные заказы</div>
+        <div class="cmp-cell was">Движение заявок не фиксировалось</div><div class="cmp-cell now">Каждый этап и его время фиксируются</div>
+        <div class="cmp-cell was">Аварийные заявки терялись в потоке</div><div class="cmp-cell now">Аварийные выделены и идут в приоритете</div>
+        <div class="cmp-cell was">Споры с производством о качестве оснастки</div><div class="cmp-cell now">Твёрдость зафиксирована в системе</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 12 — ЧТО ЭТО ДАЛО ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">11</span><span class="lb">Эффект</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Насколько стало <span class="ac">лучше и эффективнее</span></h2>
+    <div class="body">
+      <div class="statrow reveal">
+        <div class="stat">
+          <div class="est">оценочно</div>
+          <div class="num">≈<span class="cnt" data-count="83">83%</span></div>
+          <div class="cap">меньше ошибок и потерь: потерянные заявки, неактуальная КД, неверные объёмы заказа</div>
+        </div>
+        <div class="stat">
+          <div class="est">оценочно</div>
+          <div class="num">≈<span class="cnt" data-count="47">47%</span></div>
+          <div class="cap">меньше времени на оформление и обработку одной заявки</div>
+        </div>
+        <div class="stat">
+          <div class="est">оценочно</div>
+          <div class="num">≈<span class="cnt" data-count="68">68%</span></div>
+          <div class="cap">проще и прозрачнее работать — по оценке участников процесса</div>
+        </div>
+      </div>
+      <div class="note reveal">
+        <span class="nsq"></span>
+        <p><span class="nt">От хаоса — к структуре.</span> <span class="nm">Измеримых показателей до проекта не существовало — процесс был полностью непрозрачным. Проценты выше — экспертная оценка команды проекта, отражающая эффект перехода от бумаги к цифре: 100% заявок в системе, контроль 5 стадий по времени, min/max на каждом заказе.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 13 — ЧТО ДАЛЬШЕ: ЭТАП 2 ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">12</span><span class="lb">Что дальше</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Этап 2: интеллектуальная система расчёта потребности</h2>
+    <div class="body">
+      <p class="lead reveal">Система будет <span class="lac">прогнозировать потребность в оснастке</span> и формировать заявки сама — до того, как ресурс исчерпан.</p>
+      <div class="ncards">
+        <div class="ncard reveal"><span class="nmk"></span><p>Прогнозирует момент <b>исчерпания ресурса оснастки</b></p></div>
+        <div class="ncard reveal"><span class="nmk"></span><p><b>Автоматически формирует заявки</b> — без ручного контроля</p></div>
+        <div class="ncard reveal"><span class="nmk"></span><p>Учитывает фактическую стойкость, загрузку оборудования, план/факт продаж</p></div>
+        <div class="ncard reveal"><span class="nmk"></span><p><b>Предотвращает простои</b> и срывы производственных планов</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 14 — ШАГИ ЭТАПА 2 ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">13</span><span class="lb">Что дальше · План</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Как будем это делать</h2>
+    <div class="body">
+      <div class="steps">
+        <div class="step reveal">
+          <div class="stn">1</div>
+          <div>
+            <h4>Интеграция с закупками и складами металла</h4>
+            <p>При заказе система проверяет наличие металла или его аналогов. Если материала нет — автоматически формирует заявку на закупку, чтобы заявки не висели без обеспечения.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="stn">2</div>
+          <div>
+            <h4>Подключение ИИ для расчёта потребности</h4>
+            <p>Расчёт фактической потребности ИУ из плана производства, портфеля заказов и фактической стойкости матриц — сколько оснастки нужно по факту, а не «на глаз».</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="stn">3</div>
+          <div>
+            <h4>Авто-формирование заявок по прогнозу</h4>
+            <p>Оснастка заказывается заранее — по прогнозу исчерпания ресурса, до возникновения простоя на производстве.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СЛАЙД 15 — ИТОГ И РЕШЕНИЕ ============ -->
+  <section class="slide">
+    <div class="eyebrow reveal"><span class="ix">14</span><span class="lb">Итог</span><span class="ln"></span></div>
+    <h2 class="h2 reveal">Итог</h2>
+    <div class="body">
+      <div class="checks sum">
+        <div class="chk reveal"><span class="ck">✓</span><p>Этап 1 завершается — остались обучение сотрудников и мелкие доработки</p></div>
+        <div class="chk reveal"><span class="ck">✓</span><p>Бумажный хаос превращён в управляемый цифровой процесс с полной прослеживаемостью заявок</p></div>
+        <div class="chk reveal"><span class="ck">✓</span><p>Создана база <b>НСИ</b> — фундамент для запуска интеллектуального расчёта потребности</p></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== навигация ===== -->
+<div class="pbar"><div class="pbar-fill"></div></div>
+<div class="hint">← → или пробел — листать · F — полный экран · Ctrl+P — сохранить в PDF</div>
+<div class="hud">
+  <button class="nav" id="prev" aria-label="Назад">‹</button>
+  <span class="counter">1 / 15</span>
+  <button class="nav" id="next" aria-label="Вперёд">›</button>
+  <button class="nav" id="fs" title="Полный экран" aria-label="Полный экран">⛶</button>
+</div>
+
+<script>
+  const stage=document.querySelector('.stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const counter=document.querySelector('.counter');
+  const fill=document.querySelector('.pbar-fill');
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i=0;
+
+  /* масштабирование сцены под окно */
+  function fit(){
+    const s=Math.min(window.innerWidth/1280,window.innerHeight/720);
+    stage.style.transform='scale('+s+')';
+  }
+
+  /* анимированный счётчик процентов */
+  function animateCount(el){
+    const end=parseInt(el.dataset.count,10);
+    const t0=performance.now(),dur=1100;
+    function step(now){
+      const p=Math.min(1,(now-t0)/dur);
+      const e=1-Math.pow(1-p,3);
+      el.textContent=Math.round(end*e)+'%';
+      if(p<1){requestAnimationFrame(step);}else{el.textContent=end+'%';}
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* переход к слайду n */
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>{
+      const on=k===i;
+      s.classList.toggle('active',on);
+      if(!on){
+        s.querySelectorAll('.reveal,.chain').forEach(r=>{r.classList.remove('in');r.style.transitionDelay='';});
+        const tl=s.querySelector('.tl'); if(tl)tl.classList.remove('in');
+        const cmp=s.querySelector('.cmp');
+        if(cmp){cmp.classList.remove('shown');[...cmp.children].forEach(c=>c.style.transitionDelay='');}
+      }
+    });
+    counter.textContent=(i+1)+' / '+slides.length;
+    fill.style.width=((i+1)/slides.length*100)+'%';
+
+    const active=slides[i];
+    document.body.classList.toggle('dark-bg',active.classList.contains('dark'));
+
+    /* каскадное появление — двойной rAF, чтобы поймать переход после display */
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      active.querySelectorAll('.reveal,.chain').forEach((el,k)=>{
+        el.style.transitionDelay=(60+k*60)+'ms';
+        el.classList.add('in');
+      });
+      const tl=active.querySelector('.tl'); if(tl)tl.classList.add('in');
+      const cmp=active.querySelector('.cmp');
+      if(cmp){
+        [...cmp.children].forEach((c,k)=>{c.style.transitionDelay=(Math.floor(k/2)*65)+'ms';});
+        cmp.classList.add('shown');
+      }
+    }));
+
+    /* счётчики процентов */
+    active.querySelectorAll('.cnt').forEach((el,k)=>{
+      if(reduceMotion){el.textContent=el.dataset.count+'%';return;}
+      el.textContent='0%';
+      setTimeout(()=>animateCount(el),440+k*150);
+    });
+  }
+
+  window.addEventListener('resize',fit);
+  fit();go(0);
+
+  /* кнопки */
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>go(i+1);
+  document.getElementById('fs').onclick=toggleFs;
+  function toggleFs(){
+    document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+  }
+
+  /* клавиатура */
+  window.addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){go(i+1);e.preventDefault();}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){go(i-1);e.preventDefault();}
+    else if(e.key==='Home'){go(0);}
+    else if(e.key==='End'){go(slides.length-1);}
+    else if(e.key.toLowerCase()==='f'){toggleFs();}
+  });
+
+  /* колесо мыши */
+  let wheelLock=false;
+  window.addEventListener('wheel',e=>{
+    if(wheelLock||Math.abs(e.deltaY)<24)return;
+    wheelLock=true;
+    go(i+(e.deltaY>0?1:-1));
+    setTimeout(()=>{wheelLock=false;},720);
+  },{passive:true});
+
+  /* свайпы на сенсорных экранах */
+  let tx=0,ty=0;
+  window.addEventListener('touchstart',e=>{
+    tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY;
+  },{passive:true});
+  window.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(i+(dx<0?1:-1));
+  });
+</script>
+
+</body>
+</html>
